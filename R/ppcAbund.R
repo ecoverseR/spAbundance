@@ -79,7 +79,7 @@ ppcAbund <- function(object, fit.stat, group, type = 'marginal', ...) {
         fit.big.y <- array(NA, dim = c(J, K.max, n.samples))
         for (i in 1:n.samples) {
 	  for (j in 1:J) {
-            E <- det.prob[i, j, rep.indx[[j]]] * abund.samples[i, j]
+            E <- det.prob[i, j, rep.indx[[j]]] * abund.samples[i, j] * object$offset[j]
 	    fit.big.y.rep[j, rep.indx[[j]], i] <- (y.rep.samples[i, j, rep.indx[[j]]] - E)^2 / (E + e)
 	    fit.big.y[j, rep.indx[[j]], i] <- (y[j, rep.indx[[j]]] - E)^2 / (E + e)
 	  } # j
@@ -91,7 +91,7 @@ ppcAbund <- function(object, fit.stat, group, type = 'marginal', ...) {
         fit.big.y <- array(NA, dim = c(J, K.max, n.samples))
         for (i in 1:n.samples) {
 	  for (j in 1:J) {
-            E <- det.prob[i, j, rep.indx[[j]]] * abund.samples[i, j]
+            E <- det.prob[i, j, rep.indx[[j]]] * abund.samples[i, j] * object$offset[j]
 	    fit.big.y.rep[j, rep.indx[[j]], i] <- (sqrt(y.rep.samples[i, j, rep.indx[[j]]]) - sqrt(E))^2
 	    fit.big.y[j, rep.indx[[j]], i] <- (sqrt(y[j, rep.indx[[j]]]) - sqrt(E))^2
 	  } # j
@@ -107,7 +107,7 @@ ppcAbund <- function(object, fit.stat, group, type = 'marginal', ...) {
       fit.big.y <- matrix(NA, length(y.grouped), n.samples)
       if (fit.stat %in% c('chi-squared', 'chi-square')) {
         for (i in 1:n.samples) {
-          E.grouped <- apply(det.prob[i, , , drop = FALSE] * abund.samples[i, ], 2, sum, na.rm = TRUE)
+          E.grouped <- apply(det.prob[i, , , drop = FALSE] * (abund.samples[i, ] * object$offset), 2, sum, na.rm = TRUE)
           fit.big.y[, i] <- (y.grouped - E.grouped)^2 / (E.grouped + e)
           fit.y[i] <- sum(fit.big.y[, i])
 	  fit.big.y.rep[, i] <- (y.rep.grouped[i,] - E.grouped)^2 / (E.grouped + e)
@@ -115,7 +115,7 @@ ppcAbund <- function(object, fit.stat, group, type = 'marginal', ...) {
         }
       } else if (fit.stat == 'freeman-tukey') {
         for (i in 1:n.samples) {
-          E.grouped <- apply(det.prob[i, , , drop = FALSE] * abund.samples[i, ], 2, sum, na.rm = TRUE)
+          E.grouped <- apply(det.prob[i, , , drop = FALSE] * (abund.samples[i, ] * object$offset), 2, sum, na.rm = TRUE)
           fit.big.y[, i] <- (sqrt(y.grouped) - sqrt(E.grouped))^2 
           fit.y[i] <- sum(fit.big.y[, i])
 	  fit.big.y.rep[, i] <- (sqrt(y.rep.grouped[i,]) - sqrt(E.grouped))^2 
@@ -129,7 +129,7 @@ ppcAbund <- function(object, fit.stat, group, type = 'marginal', ...) {
       fit.big.y.rep <- matrix(NA, length(y.grouped), n.samples)
       if (fit.stat %in% c('chi-squared', 'chi-square')) {
         for (i in 1:n.samples) {
-          E.grouped <- apply(det.prob[i, , , drop = FALSE] * abund.samples[i, ], 3, sum, na.rm = TRUE)
+          E.grouped <- apply(det.prob[i, , , drop = FALSE] * (abund.samples[i, ] * object$offset), 3, sum, na.rm = TRUE)
           fit.big.y[, i] <- (y.grouped - E.grouped)^2 / (E.grouped + e)
           fit.y[i] <- sum(fit.big.y[, i])
 	  fit.big.y.rep[, i] <- (y.rep.grouped[i,] - E.grouped)^2 / (E.grouped + e)
@@ -137,7 +137,7 @@ ppcAbund <- function(object, fit.stat, group, type = 'marginal', ...) {
         }
       } else if (fit.stat == 'freeman-tukey') {
         for (i in 1:n.samples) {
-          E.grouped <- apply(det.prob[i, , , drop = FALSE] * abund.samples[i, ], 3, sum, na.rm = TRUE)
+          E.grouped <- apply(det.prob[i, , , drop = FALSE] * (abund.samples[i, ] * object$offset), 3, sum, na.rm = TRUE)
           fit.big.y[, i] <- (sqrt(y.grouped) - sqrt(E.grouped))^2 
           fit.y[i] <- sum(fit.big.y[, i])
 	  fit.big.y.rep[, i] <- (sqrt(y.rep.grouped[i,]) - sqrt(E.grouped))^2 
@@ -184,7 +184,7 @@ ppcAbund <- function(object, fit.stat, group, type = 'marginal', ...) {
         fit.big.y <- array(NA, dim = c(J, K, n.samples))
         for (i in 1:n.samples) {
 	  for (j in 1:J) {
-            E <- pi.samples[i, j, ] * mu.samples[i, j]
+            E <- pi.samples[i, j, ] * mu.samples[i, j] * object$offset[j]
 	    fit.big.y.rep[j, , i] <- (y.rep.samples[i, j, ] - E)^2 / (E + e)
 	    fit.big.y[j, , i] <- (y[j, ] - E)^2 / (E + e)
 	  } # j
@@ -196,7 +196,7 @@ ppcAbund <- function(object, fit.stat, group, type = 'marginal', ...) {
         fit.big.y <- array(NA, dim = c(J, K, n.samples))
         for (i in 1:n.samples) {
 	  for (j in 1:J) {
-            E <- pi.samples[i, j, ] * mu.samples[i, j]
+            E <- pi.samples[i, j, ] * mu.samples[i, j] * object$offset[j]
 	    fit.big.y.rep[j, , i] <- (sqrt(y.rep.samples[i, j, ]) - sqrt(E))^2
 	    fit.big.y[j, , i] <- (sqrt(y[j, ]) - sqrt(E))^2
 	  } # j
@@ -213,7 +213,7 @@ ppcAbund <- function(object, fit.stat, group, type = 'marginal', ...) {
       fit.big.y <- matrix(NA, length(y.grouped), n.samples)
       if (fit.stat %in% c('chi-squared', 'chi-square')) {
         for (i in 1:n.samples) {
-          E.grouped <- apply(pi.samples[i, , , drop = FALSE] * mu.samples[i, ], 2, sum, na.rm = TRUE)
+          E.grouped <- apply(pi.samples[i, , , drop = FALSE] * (mu.samples[i, ] * object$offset), 2, sum, na.rm = TRUE)
           fit.big.y[, i] <- (y.grouped - E.grouped)^2 / (E.grouped + e)
           fit.y[i] <- sum(fit.big.y[, i])
 	  fit.big.y.rep[, i] <- (y.rep.grouped[i,] - E.grouped)^2 / (E.grouped + e)
@@ -221,7 +221,7 @@ ppcAbund <- function(object, fit.stat, group, type = 'marginal', ...) {
         }
       } else if (fit.stat == 'freeman-tukey') {
         for (i in 1:n.samples) {
-          E.grouped <- apply(pi.samples[i, , , drop = FALSE] * mu.samples[i, ], 2, sum, na.rm = TRUE)
+          E.grouped <- apply(pi.samples[i, , , drop = FALSE] * (mu.samples[i, ] * object$offset), 2, sum, na.rm = TRUE)
           fit.big.y[, i] <- (sqrt(y.grouped) - sqrt(E.grouped))^2 
           fit.y[i] <- sum(fit.big.y[, i])
 	  fit.big.y.rep[, i] <- (sqrt(y.rep.grouped[i,]) - sqrt(E.grouped))^2 
@@ -411,7 +411,7 @@ ppcAbund <- function(object, fit.stat, group, type = 'marginal', ...) {
         if (fit.stat %in% c('chi-squared', 'chi-square')) {
             for (j in 1:n.samples) {
               for (k in 1:J) {
-                E.grouped <- det.prob[j, i, k, rep.indx[[k]]] * abund.samples[j, i, k]
+                E.grouped <- det.prob[j, i, k, rep.indx[[k]]] * abund.samples[j, i, k] * object$offset[k]
                 fit.big.y[j, i, k, rep.indx[[k]]] <- (y[i, k, rep.indx[[k]]] - E.grouped)^2 / (E.grouped + e)
                 fit.big.y.rep[j, i, k, rep.indx[[k]]] <- (y.rep.samples[j, i, k, rep.indx[[k]]] - E.grouped)^2 / (E.grouped + e)
 	      }
@@ -421,7 +421,7 @@ ppcAbund <- function(object, fit.stat, group, type = 'marginal', ...) {
         } else if (fit.stat == 'freeman-tukey') {
           for (j in 1:n.samples) {
             for (k in 1:J) {
-              E.grouped <- det.prob[j, i, k, rep.indx[[k]]] * abund.samples[j, i, k]
+              E.grouped <- det.prob[j, i, k, rep.indx[[k]]] * abund.samples[j, i, k] * object$offset[k]
               fit.big.y[j, i, k, rep.indx[[k]]] <- (sqrt(y[i, k, rep.indx[[k]]]) - sqrt(E.grouped))^2 
               fit.big.y.rep[j, i, k, rep.indx[[k]]] <- (sqrt(y.rep.samples[j, i, k, rep.indx[[k]]]) - sqrt(E.grouped))^2 
 	    }
@@ -440,7 +440,7 @@ ppcAbund <- function(object, fit.stat, group, type = 'marginal', ...) {
         message(noquote(paste("Currently on species ", i, " out of ", n.sp, sep = '')))
         if (fit.stat %in% c('chi-squared', 'chi-square')) {
             for (j in 1:n.samples) {
-              E.grouped <- apply(det.prob[j, i, , , drop = FALSE] * abund.samples[j, i, ], 3, sum, na.rm = TRUE)
+              E.grouped <- apply(det.prob[j, i, , , drop = FALSE] * (abund.samples[j, i, ] * object$offset), 3, sum, na.rm = TRUE)
               fit.big.y[j, i, ] <- (y.grouped[i, ] - E.grouped)^2 / (E.grouped + e)
               fit.y[j, i] <- sum(fit.big.y[j, i, ])
               fit.big.y.rep[j, i, ] <- (y.rep.grouped[j, i, ] - E.grouped)^2 / (E.grouped + e)
@@ -448,7 +448,7 @@ ppcAbund <- function(object, fit.stat, group, type = 'marginal', ...) {
             }
         } else if (fit.stat == 'freeman-tukey') {
           for (j in 1:n.samples) {
-            E.grouped <- apply(det.prob[j, i, , , drop = FALSE] * abund.samples[j, i, ], 3, sum, na.rm = TRUE)
+            E.grouped <- apply(det.prob[j, i, , , drop = FALSE] * (abund.samples[j, i, ] * object$offset), 3, sum, na.rm = TRUE)
             fit.big.y[j, i, ] <- (sqrt(y.grouped[i, ]) - sqrt(E.grouped))^2 
             fit.y[j, i] <- sum(fit.big.y[j, i, ])
             fit.big.y.rep[j, i, ] <- (sqrt(y.rep.grouped[j, i, ]) - sqrt(E.grouped))^2 
@@ -465,7 +465,7 @@ ppcAbund <- function(object, fit.stat, group, type = 'marginal', ...) {
         message(noquote(paste("Currently on species ", i, " out of ", n.sp, sep = '')))
         if (fit.stat %in% c('chi-squared', 'chi-square')) {
           for (j in 1:n.samples) {
-            E.grouped <- apply(det.prob[j, i, , , drop = FALSE] * abund.samples[j, i, ], 4, sum, na.rm = TRUE)
+            E.grouped <- apply(det.prob[j, i, , , drop = FALSE] * (abund.samples[j, i, ] * object$offset), 4, sum, na.rm = TRUE)
             fit.big.y[j, i, ] <- (y.grouped[i, ] - E.grouped)^2 / (E.grouped + e)
             fit.y[j, i] <- sum(fit.big.y[j, i, ])
             fit.big.y.rep[j, i, ] <- (y.rep.grouped[j, i, ] - E.grouped)^2 / (E.grouped + e)
@@ -473,7 +473,7 @@ ppcAbund <- function(object, fit.stat, group, type = 'marginal', ...) {
           }
         } else if (fit.stat == 'freeman-tukey') {
           for (j in 1:n.samples) {
-            E.grouped <- apply(det.prob[j, i, , , drop = FALSE] * abund.samples[j, i, ], 4, sum, na.rm = TRUE)
+            E.grouped <- apply(det.prob[j, i, , , drop = FALSE] * (abund.samples[j, i, ] * object$offset), 4, sum, na.rm = TRUE)
             fit.big.y[j, i, ] <- (sqrt(y.grouped[i, ]) - sqrt(E.grouped))^2 
             fit.y[j, i] <- sum(fit.big.y[j, i, ])
             fit.big.y.rep[j, i, ] <- (sqrt(y.rep.grouped[j, i, ]) - sqrt(E.grouped))^2 
@@ -527,7 +527,7 @@ ppcAbund <- function(object, fit.stat, group, type = 'marginal', ...) {
         if (fit.stat %in% c('chi-squared', 'chi-square')) {
             for (j in 1:n.samples) {
               for (k in 1:J) {
-                E.grouped <- pi.samples[j, i, k, ] * mu.samples[j, i, k]
+                E.grouped <- pi.samples[j, i, k, ] * mu.samples[j, i, k] * object$offset[k]
                 fit.big.y[j, i, k, ] <- (y[i, k, ] - E.grouped)^2 / (E.grouped + e)
                 fit.big.y.rep[j, i, k, ] <- (y.rep.samples[j, i, k, ] - E.grouped)^2 / (E.grouped + e)
 	      }
@@ -537,7 +537,7 @@ ppcAbund <- function(object, fit.stat, group, type = 'marginal', ...) {
         } else if (fit.stat == 'freeman-tukey') {
           for (j in 1:n.samples) {
             for (k in 1:J) {
-              E.grouped <- pi.samples[j, i, k, ] * mu.samples[j, i, k]
+              E.grouped <- pi.samples[j, i, k, ] * mu.samples[j, i, k] * object$offset[k]
               fit.big.y[j, i, k, ] <- (sqrt(y[i, k, ]) - sqrt(E.grouped))^2 
               fit.big.y.rep[j, i, k, ] <- (sqrt(y.rep.samples[j, i, k, ]) - sqrt(E.grouped))^2 
 	    }
@@ -556,7 +556,7 @@ ppcAbund <- function(object, fit.stat, group, type = 'marginal', ...) {
         message(noquote(paste("Currently on species ", i, " out of ", n.sp, sep = '')))
         if (fit.stat %in% c('chi-squared', 'chi-square')) {
             for (j in 1:n.samples) {
-              E.grouped <- apply(pi.samples[j, i, , , drop = FALSE] * mu.samples[j, i, ], 3, sum, na.rm = TRUE)
+              E.grouped <- apply(pi.samples[j, i, , , drop = FALSE] * (mu.samples[j, i, ] * object$offset), 3, sum, na.rm = TRUE)
               fit.big.y[j, i, ] <- (y.grouped[i, ] - E.grouped)^2 / (E.grouped + e)
               fit.y[j, i] <- sum(fit.big.y[j, i, ])
               fit.big.y.rep[j, i, ] <- (y.rep.grouped[j, i, ] - E.grouped)^2 / (E.grouped + e)
@@ -564,7 +564,7 @@ ppcAbund <- function(object, fit.stat, group, type = 'marginal', ...) {
             }
         } else if (fit.stat == 'freeman-tukey') {
           for (j in 1:n.samples) {
-            E.grouped <- apply(pi.samples[j, i, , , drop = FALSE] * mu.samples[j, i, ], 3, sum, na.rm = TRUE)
+            E.grouped <- apply(pi.samples[j, i, , , drop = FALSE] * (mu.samples[j, i, ] * object$offset), 3, sum, na.rm = TRUE)
             fit.big.y[j, i, ] <- (sqrt(y.grouped[i, ]) - sqrt(E.grouped))^2 
             fit.y[j, i] <- sum(fit.big.y[j, i, ])
             fit.big.y.rep[j, i, ] <- (sqrt(y.rep.grouped[j, i, ]) - sqrt(E.grouped))^2 

@@ -1,5 +1,6 @@
 # spAbundance 0.2.2
 
++ Fixed a bug in `ppcAbund()` where the offset was not included in the expected values for N-mixture and distance sampling models (single-species and multi-species). Fit statistics and Bayesian p-values from these models were incorrect when an offset other than 1 was supplied.
 + Added in the `loadings.diag` argument to `simMsAbund()` to allow for simulating data where the diagonal of the factor loadings matrix is set to 1 (i.e., the default and what was done in previous versions) or to random positive values. 
 + Updated `ppcAbund()` to work with `svcAbund()` models (Poisson and NB).
 + Fixed a bug in all GLMM models that prevented the models from running when a site-level offset was supplied into the model. Thanks to Sonia Illanas for bringing this to my attention.
